@@ -1,0 +1,8 @@
+node_modules/
+client/dist/
+.env
+.pgdata*/
+render.env
+*.log
+save-link.ps1
+VIVA.md

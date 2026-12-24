@@ -1,0 +1,33 @@
+{
+  "name": "decisiontrace",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node server/dev.js",
+    "build": "vite build client",
+    "start": "node server/src/index.js",
+    "test": "node --test --test-timeout=50000 --test-force-exit \"server/test/*.test.js\"",
+    "setup:online": "node --env-file=.env server/setup-online.js"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "vite": "^8.4.6"
+  },
+  "devDependencies": {
+    "embedded-postgres": "^17.12.0-beta.19"
+  }
+}
