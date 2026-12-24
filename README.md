@@ -20,11 +20,16 @@ Open http://localhost:3000 and choose a demo account. Run the tests with `npm te
 | `server/db/001_schema.sql` | Tables, status rules, audit log, access rights |
 | `server/src/app.js` | Login and API |
 | `server/src/worker.js` | Reminders and escalations |
-| `server/test/` | 25 automated tests |
+| `server/src/serverless.js`, `api/` | Online (Vercel) version of the server |
+| `.github/workflows/worker.yml` | Timer that runs the worker online |
+| `server/test/` | 27 automated tests |
 | `client/src/` | React screens |
 
-## Put it online
-1. Create an online PostgreSQL database and copy its connection string into `.env` (see `.env.example`).
-2. Run `npm run setup:online`. It creates the tables, sample data and a `render.env` file.
-3. Push the code to GitHub. `.env` and `render.env` are ignored and must never be uploaded.
-4. Create a web service from the repository (`render.yaml` has the commands) and paste in the values from `render.env`.
+## Put it online (Vercel, Neon and GitHub)
+1. Create a PostgreSQL database on Neon and copy its connection string into `.env` (see `.env.example`).
+2. Run `npm run setup:online`. It creates the tables, sample data and an `online.env` file.
+3. Push the code to GitHub. `.env` and `online.env` are ignored and must never be uploaded.
+4. Import the repository in Vercel and paste in the values from `online.env`.
+5. In the GitHub repository settings, under Actions, add the variable `SITE_URL` (the website address, no slash at the end) and the secret `CRON_SECRET` (from `online.env`).
+
+GitHub then runs the worker about every 5 minutes, sometimes later. A normal visit also runs it, at most about once a minute.

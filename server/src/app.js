@@ -6,7 +6,9 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { HttpError, notify, adminIds, text, whole, readPhoto } from './helpers.js';
+import { runWorker, checkpoint } from './worker.js';
 
 const LIST = `
   SELECT c.id, c.ref, c.title, c.location, c.admin_status, c.verification, c.round, c.created_at, c.updated_at,
@@ -20,7 +22,7 @@ const LIST = `
     JOIN users st ON st.id = c.student_id
     LEFT JOIN users sf ON sf.id = c.assigned_to`;
 
-export function createApp({ db, jwtSecret, production = false, demoPassword = '', distDir = '', loginLimit = 20 }) {
+export function createApp({ db, jwtSecret, production = false, demoPassword = '', distDir = '', cronSecret = '', loginLimit = 20 }) {
   if (!jwtSecret || jwtSecret.length < 32) throw new Error('JWT_SECRET must be at least 32 characters');
   const app = express();
   app.set('trust proxy', 1);
@@ -42,6 +44,14 @@ export function createApp({ db, jwtSecret, production = false, demoPassword = ''
   api.get('/health', async (req, res) => {
     await db.asSystem((q) => q.query('SELECT 1'));
     res.json({ ok: true });
+  });
+
+  // The GitHub timer calls this to run the worker. Without the secret it does not exist.
+  const digest = (s) => createHash('sha256').update(s).digest();
+  api.post('/cron', async (req, res) => {
+    if (!cronSecret || !timingSafeEqual(digest(req.get('authorization') ?? ''), digest(`Bearer ${cronSecret}`))) throw new HttpError(404, 'Not found');
+    const done = await runWorker(db);
+    res.json({ done, checkpoint: await checkpoint(db) });
   });
 
   // ------------------------------------------------------------ login

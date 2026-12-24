@@ -2,9 +2,11 @@ import pg from 'pg';
 
 pg.types.setTypeParser(20, Number); // bigint counts and audit sequence numbers
 
-export function createDb(connectionString) {
-  const pool = new pg.Pool({ connectionString, max: 8, connectionTimeoutMillis: 15000 });
+export function createDb(connectionString, { max = 8, onPool } = {}) {
+  const pool = new pg.Pool({ connectionString, max, connectionTimeoutMillis: 15000 });
   pool.on('error', (e) => console.error('Idle database connection lost:', e.message));
+
+  onPool?.(pool);
 
   // Every request runs in one transaction that carries the identity of the person acting.
   // The database triggers and row level security read these values.

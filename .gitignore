@@ -3,6 +3,9 @@ client/dist/
 .env
 .pgdata*/
 render.env
+online.env
+.vercel/
+copy-settings.ps1
 *.log
 save-link.ps1
 VIVA.md

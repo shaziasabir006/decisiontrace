@@ -14,6 +14,7 @@
     "setup:online": "node --env-file=.env server/setup-online.js"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.8",
     "@vitejs/plugin-react": "^6.4.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",

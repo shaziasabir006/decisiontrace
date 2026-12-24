@@ -1,0 +1,21 @@
+name: Worker timer
+# Runs the overdue check without any open browser. GitHub may start it a few minutes late.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: worker
+jobs:
+  run:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run the worker and record the audit checkpoint in this log
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -fsS --retry 2 --max-time 40 -X POST "$SITE_URL/api/cron" \
+            -H "Authorization: Bearer $CRON_SECRET" -H 'Content-Type: application/json' -d '{}'

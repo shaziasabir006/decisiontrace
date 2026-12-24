@@ -70,6 +70,10 @@ async function unconfirmed(q, id, done) {
   }
 }
 
+// The latest entry number and hash. Saved outside the database, it can expose later tampering.
+export const checkpoint = (db) =>
+  db.asSystem(async (q) => (await q.query('SELECT * FROM audit_checkpoint()')).rows[0] ?? null);
+
 export function startWorker(db, everyMs = 60_000) {
   let busy = false;
   let lastCheckpoint = 0;
@@ -82,7 +86,7 @@ export function startWorker(db, everyMs = 60_000) {
       // The hosting log is outside the database, so it can expose later tampering.
       if (Date.now() - lastCheckpoint > 3_600_000) {
         lastCheckpoint = Date.now();
-        const cp = await db.asSystem(async (q) => (await q.query(`SELECT * FROM audit_checkpoint()`)).rows[0]);
+        const cp = await checkpoint(db);
         if (cp) console.log(`AUDIT CHECKPOINT seq=${cp.seq} hash=${cp.hash}`);
       }
     } catch (e) {
