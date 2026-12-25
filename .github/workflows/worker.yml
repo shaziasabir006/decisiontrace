@@ -1,5 +1,5 @@
 name: Worker timer
-# Runs the overdue check without any open browser. GitHub may start it a few minutes late.
+# Runs the overdue check without any open browser. GitHub does not promise the 5 minutes: gaps of hours are normal.
 on:
   schedule:
     - cron: '*/5 * * * *'

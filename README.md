@@ -32,4 +32,4 @@ Open http://localhost:3000 and choose a demo account. Run the tests with `npm te
 4. Import the repository in Vercel and paste in the values from `online.env`.
 5. In the GitHub repository settings, under Actions, add the variable `SITE_URL` (the website address, no slash at the end) and the secret `CRON_SECRET` (from `online.env`).
 
-GitHub then runs the worker about every 5 minutes, sometimes later. A normal visit also runs it, at most about once a minute.
+A normal visit runs the worker, at most about once a minute. With no visitors, the GitHub timer runs it. The timer is set to every 5 minutes, but on the first night GitHub started it only twice in about 14 hours, so expect gaps of hours.
