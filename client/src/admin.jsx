@@ -8,7 +8,7 @@ export function FollowUp() {
   const { data: esc } = useData('/admin/escalations');
   if (!all || !esc) return <Loading error={error} />;
   return (
-    <Page title="Follow-up and escalations" sub="The background worker checks every minute and adds overdue complaints here.">
+    <Page title="Follow-up and escalations" sub="The background worker finds overdue complaints and adds them here. Nobody has to refresh a page.">
       <h2>Students say these are not solved</h2>
       <ComplaintTable rows={all.filter((c) => ['not_fixed', 'partially_fixed'].includes(c.verification))} empty="No unresolved answers." />
       <h2>No response from the student</h2>
